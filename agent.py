@@ -2,7 +2,7 @@ import base64
 from google import genai
 from tools import TOOL_DECLARATIONS, AVAILABLE_TOOLS
 
-MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM_PROMPT = (
     "You are AI-Agent, a fast, smart, and helpful multitasking AI personal assistant. "
@@ -24,6 +24,7 @@ def get_client(api_key: str):
 
 def run_agent(
     api_key: str,
+    model: str = DEFAULT_MODEL,
     user_text: str = "",
     media_bytes: bytes | None = None,
     media_mime: str | None = None,
@@ -57,7 +58,7 @@ def run_agent(
     payload = user_text if (user_text and not media_bytes) else content_parts
 
     kwargs = {
-        "model": MODEL,
+        "model": model,
         "system_instruction": SYSTEM_PROMPT,
         "input": payload,
         "tools": TOOL_DECLARATIONS,
@@ -85,7 +86,7 @@ def run_agent(
 
     if function_results:
         interaction = client.interactions.create(
-            model=MODEL,
+            model=model,
             previous_interaction_id=interaction.id,
             tools=TOOL_DECLARATIONS,
             input=function_results,
