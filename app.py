@@ -18,12 +18,15 @@ with st.sidebar:
     if st.button("Clear Chat"):
         st.session_state.messages = []
         st.session_state.interaction_id = None
+        st.session_state.last_audio_bytes = None
         st.rerun()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "interaction_id" not in st.session_state:
     st.session_state.interaction_id = None
+if "last_audio_bytes" not in st.session_state:
+    st.session_state.last_audio_bytes = None
 
 # Display chat history
 for msg in st.session_state.messages:
@@ -43,7 +46,15 @@ with st.expander("Add Voice or Media (Image / PDF)", expanded=True):
 
 user_prompt = st.chat_input("Type your message or command...")
 
-if user_prompt or audio_input:
+# Only treat audio as new if it hasn't been processed yet
+new_audio = False
+if audio_input is not None:
+    audio_bytes = audio_input.getvalue()
+    if audio_bytes != st.session_state.last_audio_bytes:
+        new_audio = True
+        st.session_state.last_audio_bytes = audio_bytes
+
+if user_prompt or new_audio:
     if not api_key:
         st.error("Please enter your Gemini API Key in the sidebar first.")
         st.stop()
@@ -52,7 +63,7 @@ if user_prompt or audio_input:
     media_mime = None
     display_text = user_prompt or ""
 
-    if audio_input is not None:
+    if new_audio and audio_input is not None:
         media_bytes = audio_input.getvalue()
         media_mime = "audio/wav"
         if not display_text:
