@@ -22,6 +22,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.session_state.interaction_id = None
         st.session_state.last_audio_bytes = None
+        st.session_state.last_file_id = None
         st.rerun()
 
 if "messages" not in st.session_state:
@@ -30,6 +31,8 @@ if "interaction_id" not in st.session_state:
     st.session_state.interaction_id = None
 if "last_audio_bytes" not in st.session_state:
     st.session_state.last_audio_bytes = None
+if "last_file_id" not in st.session_state:
+    st.session_state.last_file_id = None
 
 # Display chat history (text + saved audio player)
 for msg in st.session_state.messages:
@@ -74,10 +77,13 @@ if user_prompt or new_audio:
         if not display_text:
             display_text = "🎤 [Voice Command]"
     elif uploaded_file is not None:
-        media_bytes = uploaded_file.getvalue()
-        media_mime = uploaded_file.type
-        if not display_text:
-            display_text = f"📎 [Uploaded: {uploaded_file.name}]"
+        file_id = f"{uploaded_file.name}_{uploaded_file.size}"
+        if file_id != st.session_state.last_file_id:
+            media_bytes = uploaded_file.getvalue()
+            media_mime = uploaded_file.type
+            st.session_state.last_file_id = file_id
+            if not display_text:
+                display_text = f"📎 [Uploaded: {uploaded_file.name}]"
 
     st.session_state.messages.append({"role": "user", "content": display_text})
     with st.chat_message("user"):
