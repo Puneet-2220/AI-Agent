@@ -24,8 +24,17 @@ def run_agent(
         content_parts.append({"type": "text", "text": user_text})
     if media_bytes and media_mime:
         encoded = base64.b64encode(media_bytes).decode("utf-8")
+        if media_mime.startswith("audio/"):
+            part_type = "audio"
+        elif media_mime.startswith("image/"):
+            part_type = "image"
+        elif media_mime.startswith("video/"):
+            part_type = "video"
+        else:
+            part_type = "document"  # PDF and other files
+
         content_parts.append({
-            "type": "media",
+            "type": part_type,
             "mime_type": media_mime,
             "data": encoded,
         })
