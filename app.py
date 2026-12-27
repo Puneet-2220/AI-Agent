@@ -1,0 +1,91 @@
+import io
+import streamlit as st
+from gtts import gTTS
+from agent import run_agent
+
+st.set_page_config(page_title="AI-Agent", page_icon="🤖", layout="centered")
+st.title("AI-Agent")
+st.caption("Multitasking Personal Assistant — Voice • Media • Text • Live Tools")
+
+# Sidebar settings
+with st.sidebar:
+    st.header("Settings")
+    api_key = st.secrets.get("GEMINI_API_KEY", "")
+    if not api_key:
+        api_key = st.text_input("Gemini API Key", type="password", placeholder="AIza...")
+        st.caption("Get a free key from Google AI Studio.")
+    enable_tts = st.toggle("Speak replies aloud (Voice Output)", value=True)
+    if st.button("Clear Chat"):
+        st.session_state.messages = []
+        st.session_state.interaction_id = None
+        st.rerun()
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "interaction_id" not in st.session_state:
+    st.session_state.interaction_id = None
+
+# Display chat history
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+# Multimodal inputs
+with st.expander("Add Voice or Media (Image / PDF)", expanded=True):
+    col1, col2 = st.columns(2)
+    with col1:
+        audio_input = st.audio_input("Record voice command")
+    with col2:
+        uploaded_file = st.file_uploader(
+            "Upload Image or PDF",
+            type=["png", "jpg", "jpeg", "webp", "pdf"],
+        )
+
+user_prompt = st.chat_input("Type your message or command...")
+
+if user_prompt or audio_input:
+    if not api_key:
+        st.error("Please enter your Gemini API Key in the sidebar first.")
+        st.stop()
+
+    media_bytes = None
+    media_mime = None
+    display_text = user_prompt or ""
+
+    if audio_input is not None:
+        media_bytes = audio_input.getvalue()
+        media_mime = "audio/wav"
+        if not display_text:
+            display_text = "🎤 [Voice Command]"
+    elif uploaded_file is not None:
+        media_bytes = uploaded_file.getvalue()
+        media_mime = uploaded_file.type
+        if not display_text:
+            display_text = f"📎 [Uploaded: {uploaded_file.name}]"
+
+    st.session_state.messages.append({"role": "user", "content": display_text})
+    with st.chat_message("user"):
+        st.markdown(display_text)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
+                reply, new_id = run_agent(
+                    api_key=api_key,
+                    user_text=user_prompt or "Listen to the user's voice command and respond helpfully.",
+                    media_bytes=media_bytes,
+                    media_mime=media_mime,
+                    previous_interaction_id=st.session_state.interaction_id,
+                )
+                st.session_state.interaction_id = new_id
+                st.markdown(reply)
+                st.session_state.messages.append({"role": "assistant", "content": reply})
+
+                if enable_tts and reply:
+                    tts = gTTS(text=reply[:400], lang="en")
+                    audio_fp = io.BytesIO()
+                    tts.write_to_fp(audio_fp)
+                    audio_fp.seek(0)
+                    st.audio(audio_fp, format="audio/mp3", autoplay=True)
+            except Exception as e:
+                st.error(f"Error: {e}")
