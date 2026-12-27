@@ -1,11 +1,37 @@
-import io
+import json
 import streamlit as st
-from gtts import gTTS
+import streamlit.components.v1 as components
 from agent import run_agent
 
 st.set_page_config(page_title="AI-Agent", page_icon="🤖", layout="centered")
 st.title("AI-Agent")
 st.caption("Multitasking Personal Assistant — Voice • Media • Text • Live Tools")
+
+def speak_text_browser(text: str):
+    clean = text.replace("*", "").replace("#", "").replace("`", "")
+    safe_text = json.dumps(clean)
+    components.html(
+        f"""
+        <script>
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance({safe_text});
+            msg.lang = "en-IN";
+            msg.rate = 1.1;
+            window.speechSynthesis.speak(msg);
+        </script>
+        """,
+        height=0,
+    )
+
+def stop_speaking_browser():
+    components.html(
+        """
+        <script>
+            window.speechSynthesis.cancel();
+        </script>
+        """,
+        height=0,
+    )
 
 # Sidebar settings
 with st.sidebar:
@@ -14,8 +40,13 @@ with st.sidebar:
     if not api_key:
         api_key = st.text_input("Gemini API Key", type="password", placeholder="AIza...")
         st.caption("Get a free key from Google AI Studio.")
-    enable_tts = st.toggle("Speak replies aloud (Voice Output)", value=True)
+
+    enable_tts = st.toggle("Speak replies aloud (Instant Browser Voice)", value=True)
+    if st.button("Stop Speaking"):
+        stop_speaking_browser()
+
     if st.button("Clear Chat"):
+        stop_speaking_browser()
         st.session_state.messages = []
         st.session_state.interaction_id = None
         st.session_state.last_audio_bytes = None
@@ -93,11 +124,6 @@ if user_prompt or new_audio:
                 st.session_state.messages.append({"role": "assistant", "content": reply})
 
                 if enable_tts and reply:
-                    clean_text = reply.replace("*", "").replace("#", "")
-                    tts = gTTS(text=clean_text, lang="en")
-                    audio_fp = io.BytesIO()
-                    tts.write_to_fp(audio_fp)
-                    audio_fp.seek(0)
-                    st.audio(audio_fp, format="audio/mp3", autoplay=True)
+                    speak_text_browser(reply)
             except Exception as e:
                 st.error(f"Error: {e}")
