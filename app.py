@@ -93,7 +93,8 @@ if user_prompt or new_audio:
                 st.session_state.messages.append({"role": "assistant", "content": reply})
 
                 if enable_tts and reply:
-                    tts = gTTS(text=reply[:400], lang="en")
+                    clean_text = reply.replace("*", "").replace("#", "")
+                    tts = gTTS(text=clean_text, lang="en")
                     audio_fp = io.BytesIO()
                     tts.write_to_fp(audio_fp)
                     audio_fp.seek(0)
