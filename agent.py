@@ -5,10 +5,22 @@ from tools import TOOL_DECLARATIONS, AVAILABLE_TOOLS
 MODEL = "gemini-4-hydrogen"
 
 SYSTEM_PROMPT = (
-    "You are AI-Agent, a helpful, concise, and smart multitasking AI personal assistant. "
+    "You are AI-Agent, a fast, smart, and helpful multitasking AI personal assistant. "
+    "Keep replies concise and crisp (3–4 lines or short bullets) unless the user asks for details. "
     "Respond clearly in the user's language (English or Hinglish). "
     "Always trust the output of get_current_time as the exact present time in IST."
 )
+
+# Client cache taaki har message par naya connection na bane
+_cached_client = None
+_cached_key = None
+
+def get_client(api_key: str):
+    global _cached_client, _cached_key
+    if _cached_client is None or _cached_key != api_key:
+        _cached_client = genai.Client(api_key=api_key)
+        _cached_key = api_key
+    return _cached_client
 
 def run_agent(
     api_key: str,
@@ -17,7 +29,7 @@ def run_agent(
     media_mime: str | None = None,
     previous_interaction_id: str | None = None,
 ):
-    client = genai.Client(api_key=api_key)
+    client = get_client(api_key)
 
     content_parts = []
     if user_text:
