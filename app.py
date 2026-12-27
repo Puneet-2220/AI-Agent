@@ -1,8 +1,9 @@
 import io
+import time
 import streamlit as st
 from gtts import gTTS
 from agent import run_agent
- 
+
 st.set_page_config(page_title="AI-Agent", page_icon="🤖", layout="centered")
 st.title("AI-Agent")
 st.caption("Multitasking Personal Assistant — Voice • Media • Text • Live Tools")
@@ -40,6 +41,8 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
         if msg.get("audio"):
             st.audio(msg["audio"], format="audio/mp3")
+        if msg.get("timing"):
+            st.caption(msg["timing"])
 
 # Multimodal inputs
 with st.expander("Add Voice or Media (Image / PDF)", expanded=True):
@@ -91,8 +94,10 @@ if user_prompt or new_audio:
 
     with st.chat_message("assistant"):
         reply = None
+        api_time = 0.0
         with st.spinner("Thinking..."):
             try:
+                t0 = time.perf_counter()
                 reply, new_id = run_agent(
                     api_key=api_key,
                     user_text=user_prompt or "Listen to the user's voice command and respond helpfully.",
@@ -100,6 +105,7 @@ if user_prompt or new_audio:
                     media_mime=media_mime,
                     previous_interaction_id=st.session_state.interaction_id,
                 )
+                api_time = time.perf_counter() - t0
                 st.session_state.interaction_id = new_id
             except Exception as e:
                 st.error(f"Error: {e}")
@@ -109,20 +115,29 @@ if user_prompt or new_audio:
             st.markdown(reply)
 
             audio_data = None
+            audio_time = None
             if enable_tts:
                 with st.spinner("Generating audio..."):
                     try:
+                        t1 = time.perf_counter()
                         clean_text = reply.replace("*", "").replace("#", "").replace("`", "")
                         tts = gTTS(text=clean_text, lang="en")
                         audio_fp = io.BytesIO()
                         tts.write_to_fp(audio_fp)
                         audio_data = audio_fp.getvalue()
+                        audio_time = time.perf_counter() - t1
                         st.audio(audio_data, format="audio/mp3")
                     except Exception as e:
                         st.warning(f"Audio generation failed: {e}")
+
+            timing_text = f"⏱ API: {api_time:.2f}s"
+            if audio_time is not None:
+                timing_text += f" | Audio: {audio_time:.2f}s"
+            st.caption(timing_text)
 
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": reply,
                 "audio": audio_data,
+                "timing": timing_text,
             })
