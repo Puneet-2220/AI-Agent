@@ -2,7 +2,7 @@ import base64
 from google import genai
 from tools import TOOL_DECLARATIONS, AVAILABLE_TOOLS
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM_PROMPT = (
     "You are AI-Agent, a fast, smart, and helpful multitasking AI personal assistant. "
