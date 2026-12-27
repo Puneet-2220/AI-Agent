@@ -14,7 +14,10 @@ with st.sidebar:
     if not api_key:
         api_key = st.text_input("Gemini API Key", type="password", placeholder="AIza...")
         st.caption("Get a free key from Google AI Studio.")
-    enable_tts = st.toggle("Generate Voice Reply (Audio + Text)", value=True)
+
+    enable_tts = st.toggle("Generate Voice Reply (Audio + Text)", value=False)
+    st.caption("OFF rakhne par jawab turant aata hai.")
+
     if st.button("Clear Chat"):
         st.session_state.messages = []
         st.session_state.interaction_id = None
@@ -81,6 +84,7 @@ if user_prompt or new_audio:
         st.markdown(display_text)
 
     with st.chat_message("assistant"):
+        reply = None
         with st.spinner("Thinking..."):
             try:
                 reply, new_id = run_agent(
@@ -91,21 +95,28 @@ if user_prompt or new_audio:
                     previous_interaction_id=st.session_state.interaction_id,
                 )
                 st.session_state.interaction_id = new_id
-                st.markdown(reply)
-
-                audio_data = None
-                if enable_tts and reply:
-                    clean_text = reply.replace("*", "").replace("#", "").replace("`", "")
-                    tts = gTTS(text=clean_text, lang="en")
-                    audio_fp = io.BytesIO()
-                    tts.write_to_fp(audio_fp)
-                    audio_data = audio_fp.getvalue()
-                    st.audio(audio_data, format="audio/mp3")
-
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": reply,
-                    "audio": audio_data,
-                })
             except Exception as e:
                 st.error(f"Error: {e}")
+
+        if reply:
+            # Pehle text turant show karo
+            st.markdown(reply)
+
+            audio_data = None
+            if enable_tts:
+                with st.spinner("Generating audio..."):
+                    try:
+                        clean_text = reply.replace("*", "").replace("#", "").replace("`", "")
+                        tts = gTTS(text=clean_text, lang="en")
+                        audio_fp = io.BytesIO()
+                        tts.write_to_fp(audio_fp)
+                        audio_data = audio_fp.getvalue()
+                        st.audio(audio_data, format="audio/mp3")
+                    except Exception as e:
+                        st.warning(f"Audio generation failed: {e}")
+
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": reply,
+                "audio": audio_data,
+            })
