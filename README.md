@@ -2,6 +2,8 @@
 
 A deployed **Multimodal Personal AI Assistant** built with **Python**, **Streamlit**, and the **Gemini API** (`gemini-4-hydrogen`).
 
+**Live Demo:** [ai-agent-k4cs5olqpgjh2of8zvqu8w.streamlit.app](https://ai-agent-k4cs5olqpgjh2of8zvqu8w.streamlit.app)
+
 ## Features
 - **Voice Input & Output:** Record voice commands directly in the browser and receive spoken audio replies via `gTTS`.
 - **Media Understanding:** Upload images (`.png`, `.jpg`, `.webp`) or PDFs for instant Q&A and analysis.
