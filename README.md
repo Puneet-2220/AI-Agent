@@ -32,5 +32,6 @@ A deployed **Multimodal Personal AI Assistant** web application built with **Pyt
 Final-Year AI & Data Science Student, Rajasthan Technical University
 
 * **GitHub:** [Puneet-2220](https://github.com/Puneet-2220)
+* **Linkdin:** [Mr-Puneet](https://www.linkedin.com/in/mr-puneet-51a6bb220/)
 * **Hugging Face:** [TechPuneet2220](https://huggingface.co/TechPuneet2220)
 * **Live App:** [AI-Agent](https://ai-agent-k4cs5olqpgjh2of8zvqu8w.streamlit.app)
