@@ -8,6 +8,11 @@ st.set_page_config(page_title="AI-Agent", page_icon="🤖", layout="centered")
 st.title("AI-Agent")
 st.caption("Multitasking Personal Assistant — Voice • Media • Text • Live Tools")
 
+MODELS = {
+    "⚡ Fast / Lite (gemini-3.5-flash-lite)": "gemini-3.5-flash-lite",
+    "🧠 Deep / Heavy (gemini-4-hydrogen)": "gemini-4-hydrogen",
+}
+
 # Sidebar settings
 with st.sidebar:
     st.header("Settings")
@@ -15,6 +20,14 @@ with st.sidebar:
     if not api_key:
         api_key = st.text_input("Gemini API Key", type="password", placeholder="AIza...")
         st.caption("Get a free key from Google AI Studio.")
+
+    selected_label = st.selectbox(
+        "Select Mode / Model",
+        options=list(MODELS.keys()),
+        index=0,
+        help="Quick replies ke liye Fast / Lite aur detailed analysis ke liye Deep / Heavy use karein.",
+    )
+    selected_model = MODELS[selected_label]
 
     enable_tts = st.toggle("Generate Voice Reply (Audio + Text)", value=False)
     st.caption("OFF rakhne par jawab turant aata hai.")
@@ -35,7 +48,7 @@ if "last_audio_bytes" not in st.session_state:
 if "last_file_id" not in st.session_state:
     st.session_state.last_file_id = None
 
-# Display chat history (text + saved audio player)
+# Display chat history (text + saved audio player + timing)
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
@@ -95,11 +108,12 @@ if user_prompt or new_audio:
     with st.chat_message("assistant"):
         reply = None
         api_time = 0.0
-        with st.spinner("Thinking..."):
+        with st.spinner(f"Thinking with {selected_model}..."):
             try:
                 t0 = time.perf_counter()
                 reply, new_id = run_agent(
                     api_key=api_key,
+                    model=selected_model,
                     user_text=user_prompt or "Listen to the user's voice command and respond helpfully.",
                     media_bytes=media_bytes,
                     media_mime=media_mime,
@@ -111,7 +125,6 @@ if user_prompt or new_audio:
                 st.error(f"Error: {e}")
 
         if reply:
-            # Pehle text turant show karo
             st.markdown(reply)
 
             audio_data = None
@@ -130,7 +143,7 @@ if user_prompt or new_audio:
                     except Exception as e:
                         st.warning(f"Audio generation failed: {e}")
 
-            timing_text = f"⏱ API: {api_time:.2f}s"
+            timing_text = f"⏱ API: {api_time:.2f}s | Model: {selected_model}"
             if audio_time is not None:
                 timing_text += f" | Audio: {audio_time:.2f}s"
             st.caption(timing_text)
