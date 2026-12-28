@@ -2,7 +2,7 @@
 
 Streamlit app for a multimodal personal assistant built on the Gemini API (`google-genai`). Supports text, voice input, images, PDFs, live tool calling, and switching between fast and deep models.
 
-[Live Demo](https://ai-agent-k4cs5olqpgjh2of8zvqu8w.streamlit.app)
+- [Live Demo](https://ai-agent-k4cs5olqpgjh2of8zvqu8w.streamlit.app)
 
 ## Setup
 ```bash
