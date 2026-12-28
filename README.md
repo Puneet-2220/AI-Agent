@@ -7,7 +7,7 @@ Streamlit app for a multimodal personal assistant built on the Gemini API (`goog
 ## Setup
 
 ```bash
-git clone [https://github.com/Puneet-2220/AI-Agent.git](https://github.com/Puneet-2220/AI-Agent.git)
+git clone https://github.com/Puneet-2220/AI-Agent.git
 cd AI-Agent
 pip install -r requirements.txt
 streamlit run app.py
